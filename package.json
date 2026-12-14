@@ -1,0 +1,17 @@
+{
+  "name": "fb-lab-ar-bot",
+  "version": "1.0.0",
+  "description": "Facebook Page 24/7 AI Project Consultant & Lead Manager for Lab-AR (AR/VR, Game, Web & App Development)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node tests/smoke.test.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.5.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: fb-lab-ar-bot
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: FB_PAGE_ID
+        value: "61558233501299"
+      - key: FB_VERIFY_TOKEN
+        value: lab_ar_verify_token_2026
+      - key: GEMINI_MODEL
+        value: gemini-4-hydrogen
+      - key: FB_PAGE_ACCESS_TOKEN
+        sync: false
+      - key: FB_APP_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ADMIN_PIN
+        sync: false
+      - key: SMS_API_KEY
+        sync: false
+      - key: SMS_SENDER_ID
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
