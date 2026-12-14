@@ -5,6 +5,22 @@ import { notifyOwner } from './notifications.js';
 
 const GRAPH_VERSION = process.env.FB_GRAPH_VERSION || 'v22.0';
 
+// Prevent duplicate replies if Meta retries or delivers the same webhook event twice
+const seenEvents = new Map();
+function isDuplicateEvent(key, ttlMs = 60_000) {
+  if (!key) return false;
+  const now = Date.now();
+  const prev = seenEvents.get(key);
+  if (prev && now - prev < ttlMs) return true;
+  seenEvents.set(key, now);
+  if (seenEvents.size > 500) {
+    for (const [k, ts] of seenEvents) {
+      if (now - ts > ttlMs) seenEvents.delete(k);
+    }
+  }
+  return false;
+}
+
 function getPageToken() {
   return process.env.FB_PAGE_ACCESS_TOKEN || '';
 }
@@ -89,6 +105,7 @@ export async function processWebhookPayload(body) {
 
       // CRITICAL: Ignore comments made by the Page itself to prevent infinite loops
       if (String(val.from?.id || '') === String(pageId)) continue;
+      if (isDuplicateEvent(`comment:${val.comment_id}`)) continue;
 
       const commenterName = val.from?.name || 'ভাই/আপু';
       const analysis = await analyzeComment(val.message, commenterName);
@@ -124,6 +141,8 @@ export async function processWebhookPayload(body) {
       const msg = event.message;
       if (!senderId || !msg || msg.is_echo) continue;
       if (String(senderId) === String(pageId)) continue;
+      if (msg.mid && isDuplicateEvent(`mid:${msg.mid}`)) continue;
+      if (msg.text && isDuplicateEvent(`msg:${senderId}:${msg.text.trim().toLowerCase()}`, 8_000)) continue;
 
       const text = msg.text;
       if (!text) {
@@ -141,3 +160,4 @@ export async function processWebhookPayload(body) {
     }
   }
 }
+

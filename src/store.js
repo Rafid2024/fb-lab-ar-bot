@@ -420,3 +420,4 @@ export function addActivityLog(type, summary, details = {}) {
 export function getActivityLogs() {
   return ensureStoreLoaded().activityLogs;
 }
+

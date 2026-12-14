@@ -96,7 +96,37 @@ try {
   const abusiveJson = await abusiveRes.json();
   assert.equal(abusiveJson.shouldHide, true);
 
-  console.log('✅ All 6 Lab-AR end-to-end smoke tests passed!');
+  // 7. Company info queries (phone, website, email, office location)
+  const phoneRes = await fetch(`${base}/api/simulate/message`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ senderId: 'test-info-1', text: 'Phone number' })
+  });
+  assert.match((await phoneRes.json()).reply, /01834-219770/);
+
+  const webRes = await fetch(`${base}/api/simulate/message`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ senderId: 'test-info-1', text: 'Website link deo' })
+  });
+  assert.match((await webRes.json()).reply, /lab-ar\.xyz/);
+
+  const emailRes = await fetch(`${base}/api/simulate/message`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ senderId: 'test-info-1', text: 'Email address deo' })
+  });
+  assert.match((await emailRes.json()).reply, /contact@lab-ar\.xyz/);
+
+  const officeRes = await fetch(`${base}/api/simulate/message`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ senderId: 'test-info-1', text: 'Office location kothae' })
+  });
+  assert.match((await officeRes.json()).reply, /ICT Tower/);
+
+  console.log('✅ All 7 Lab-AR end-to-end smoke tests passed!');
 } finally {
   server.close();
 }
+

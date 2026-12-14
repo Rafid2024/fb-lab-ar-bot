@@ -95,13 +95,109 @@ function matchServicesInText(text) {
 }
 
 /**
- * Rule-based local fallback when GEMINI_API_KEY is not configured yet.
+ * Rule-based local fallback when Gemini API is unavailable or rate-limited.
  */
 function runLocalFallbackChat(senderId, userText) {
   const settings = getSettings();
   const services = getServices();
   const conv = getConversation(senderId);
-  const lower = userText.toLowerCase();
+  const lower = userText.toLowerCase().trim();
+
+  const phone = settings.contactPhone || '01834-219770';
+  const email = settings.contactEmail || 'contact@lab-ar.xyz';
+  const website = settings.website || 'https://lab-ar.xyz';
+  const office = settings.officeAddress || '14th Floor, ICT Tower, E-14/X, Agargaon, Dhaka 1207';
+  const hours = settings.workingHours || 'সকাল ১০:০০ - সন্ধ্যা ৭:০০ (শনি - বৃহস্পতি)';
+
+  // 1. Company info / Contact / Phone / Website / Email / Office / Hours
+  const wantsToBuild = /(বানাতে|তৈরি|develop|build|create|need a|want a|কত লাগবে|বাজেট|budget|price|cost|quote|দাম|প্রজেক্ট|project)/i.test(lower);
+
+  if (/(phone|number|mobile|call|contact|ফোন|নাম্বার|নম্বর|কল|যোগাযোগ)/i.test(lower) && !/(01[3-9]\d{8})/.test(lower)) {
+    return {
+      reply:
+        `📞 Lab-AR অফিশিয়াল যোগাযোগের তথ্য:\n` +
+        `• ফোন: ${phone}\n` +
+        `• ইমেইল: ${email}\n` +
+        `• ওয়েবসাইট: ${website} | https://lab-ar.com\n` +
+        `• অফিস: ${office}\n` +
+        `• অফিস সময়: ${hours}`,
+      needsHuman: false,
+      handoffReason: '',
+      leadReady: false,
+      leadData: null
+    };
+  }
+
+  if (/(website|web link|site|url|ওয়েবসাইট|ওয়েবসাইট|লিংক|link)/i.test(lower) && !wantsToBuild) {
+    return {
+      reply:
+        `🌐 Lab-AR-এর অফিশিয়াল ওয়েবসাইট:\n` +
+        `• ${website}\n` +
+        `• https://lab-ar.com\n\n` +
+        `অন্য কোনো তথ্য (ফোন, অফিস ঠিকানা বা সার্ভিস লিস্ট) লাগলে জিজ্ঞেস করুন!`,
+      needsHuman: false,
+      handoffReason: '',
+      leadReady: false,
+      leadData: null
+    };
+  }
+
+  if (/(email|e-mail|mail|ইমেইল|মেইল)/i.test(lower) && !/@/.test(lower)) {
+    return {
+      reply:
+        `✉️ Lab-AR-এর অফিশিয়াল ইমেইল: ${email}\n` +
+        `প্রজেক্ট প্রপোজাল, কোটেশন বা ক্যারিয়ার (CV/Portfolio) পাঠাতে এই ইমেইলে মেইল করতে পারেন।`,
+      needsHuman: false,
+      handoffReason: '',
+      leadReady: false,
+      leadData: null
+    };
+  }
+
+  if (/(office|location|address|kothae|kothay|ঠিকানা|অফিস|কোথায়|কোথায়|লোকেশন)/i.test(lower)) {
+    return {
+      reply:
+        `📍 Lab-AR অফিস ঠিকানা:\n` +
+        `${office}\n` +
+        `⏰ অফিস সময়: ${hours}\n` +
+        `📞 ফোন: ${phone}`,
+      needsHuman: false,
+      handoffReason: '',
+      leadReady: false,
+      leadData: null
+    };
+  }
+
+  if (/(working hour|office hour|open|কখন খোলা|অফিস সময়|সময়|timing)/i.test(lower)) {
+    return {
+      reply:
+        `⏰ Lab-AR অফিস সময়: ${hours}\n` +
+        `আমাদের ফেসবুক পেজ ইনবক্স ২৪/৭ চালু আছে। সরাসরি কথা বলতে কল করুন: ${phone}`,
+      needsHuman: false,
+      handoffReason: '',
+      leadReady: false,
+      leadData: null
+    };
+  }
+
+  if (/(about|company|info|information|পরিচিতি|পরিচয়|কোম্পানি|সব তথ্য|বিস্তারিত|lab-ar|lab ar|কে আপনারা)/i.test(lower) && !wantsToBuild) {
+    return {
+      reply:
+        `🚀 Lab-AR সম্পর্কে বিস্তারিত:\n` +
+        `Lab-AR হলো বাংলাদেশের একটি Deep-Tech Startup এবং ICT Division-এর "Student to Startup: Chapter-1" অ্যাক্সিলারেটর প্রোগ্রামের চ্যাম্পিয়ন টিম।\n\n` +
+        `🛠️ আমাদের মূল কাজ: Augmented Reality (AR), Virtual Reality (VR/XR), Game Development, Web & Mobile App Development এবং AI Automation।\n\n` +
+        `📍 অফিস: ${office}\n` +
+        `📞 ফোন: ${phone}\n` +
+        `✉️ ইমেইল: ${email}\n` +
+        `🌐 ওয়েবসাইট: ${website} | https://lab-ar.com\n` +
+        `⏰ অফিস সময়: ${hours}\n\n` +
+        `আমাদের সার্ভিস ও স্টার্টিং বাজেট দেখতে "সার্ভিস" লিখুন!`,
+      needsHuman: false,
+      handoffReason: '',
+      leadReady: false,
+      leadData: null
+    };
+  }
 
   // Hiring / Career inquiry
   if (/(hire|hiring|job|career|intern|internship|artist|developer|cv|resume|চাকরি|ইন্টার্ন)/i.test(lower)) {
@@ -264,18 +360,25 @@ export async function handleCustomerMessage(senderId, userText, source = 'messen
 
     const systemInstruction = `
 তুমি "${settings.companyName}" ফেসবুক পেজের একজন ভদ্র, প্রফেশনাল ও দক্ষ AI প্রজেক্ট কনসালট্যান্ট ও লিড ম্যানেজার।
-Lab-AR হলো বাংলাদেশের একটি Deep-Tech Startup (ICT Division "Student to Startup: Chapter-1" চ্যাম্পিয়ন টিম)।
-অফিস ঠিকানা: ${settings.officeAddress}
-ফোন: ${settings.contactPhone} | ইমেইল: ${settings.contactEmail} | ওয়েবসাইট: ${settings.website}
-অফিস সময়: ${settings.workingHours} (বর্তমান ঢাকা সময়: ${nowDhaka})
+
+Lab-AR কোম্পানির সম্পূর্ণ অফিশিয়াল তথ্য (ক্লায়েন্ট যেকোনো তথ্য চাইলে সরাসরি ও নির্ভুলভাবে জানাবে):
+- পরিচয়: Lab-AR হলো বাংলাদেশের একটি Deep-Tech Startup ("All reality in one lab!!") এবং ICT Division, Bangladesh পরিচালিত "Student to Startup: Chapter-1" অ্যাক্সিলারেটর প্রোগ্রামের চ্যাম্পিয়ন টিম।
+- মূল কাজের ক্ষেত্র: Augmented Reality (AR), Virtual Reality (VR/XR), Game Development, Web Development, Mobile App Development এবং AI Automation।
+- অফিস ঠিকানা: ${settings.officeAddress}
+- অফিশিয়াল ফোন নম্বর: ${settings.contactPhone}
+- অফিশিয়াল ইমেইল: ${settings.contactEmail}
+- অফিশিয়াল ওয়েবসাইট: ${settings.website} এবং https://lab-ar.com
+- ফেসবুক পেজ: ${settings.pageUrl}
+- অফিস সময়: ${settings.workingHours} (বর্তমান ঢাকা সময়: ${nowDhaka}; ফেসবুক পেজ ২৪/৭ সাপোর্ট)
 
 গুরুত্বপূর্ণ নিয়মাবলী (কঠোরভাবে মানতে হবে):
-১. নিচে দেওয়া LIVE_SERVICES ক্যাটালগ ছাড়া কোনো সার্ভিস বা ফিক্সড দাম নিজে বানিয়ে বলবে না। স্টার্টিং বাজেট জানিয়ে বলবে যে চূড়ান্ত কোটেশন প্রজেক্টের ফিচার ও স্কোপের ওপর নির্ভর করে।
-২. ক্লায়েন্ট যে ভাষায় লিখবে (বাংলা, English বা Banglish), সেই ভাষায় সংক্ষিপ্ত, স্মার্ট ও প্রফেশনাল উত্তর দেবে।
-৩. কোনো সার্ভিসের "is_active": false হলে ভদ্রভাবে জানাবে যে এখন এর নতুন স্লট বন্ধ আছে, এবং "recommended_alternatives_if_paused" থেকে ১-২টি বিকল্প সার্ভিস সাজেস্ট করবে।
-৪. কেউ চাকরি, ইন্টার্নশিপ বা হায়ারিং (যেমন Concept Artist, Developer) সম্পর্কে জানতে চাইলে ${settings.contactEmail}-এ CV ও Portfolio পাঠাতে বলবে এবং "needsHuman": true দেবে।
-৫. বড় ডিসকাউন্ট, অভিযোগ, পার্টনারশিপ বা সরাসরি CEO/টিমের সাথে কথা বলতে চাইলে "needsHuman": true দেবে।
-৬. ফ্রি কনসালটেশন বা প্রজেক্ট লিড বুক করার আগে অবশ্যই ক্লায়েন্টের কাছ থেকে (ক) নাম, (খ) ১১ ডিজিটের মোবাইল নম্বর (01XXXXXXXXX), (গ) কোন সার্ভিস লাগবে ও প্রজেক্টের সংক্ষিপ্ত বিবরণ, এবং সম্ভব হলে (ঘ) আনুমানিক বাজেট ও মিটিং/কলের সময় সংগ্রহ করবে। অন্তত নাম + সঠিক ১১ ডিজিটের মোবাইল নম্বর + প্রজেক্ট/সার্ভিস পাওয়া গেলেই "leadReady": true দেবে।
+১. ক্লায়েন্ট যদি কোম্পানির ফোন নম্বর, ওয়েবসাইট, ইমেইল, অফিস ঠিকানা, অফিস সময় বা কোম্পানি সম্পর্কে জানতে চায়, তবে সাথে সাথে উপরের সঠিক তথ্য দিয়ে দেবে—ভুলেও সার্ভিস বিক্রির প্রম্পট দেখাবে না।
+২. নিচে দেওয়া LIVE_SERVICES ক্যাটালগ ছাড়া কোনো সার্ভিস বা ফিক্সড দাম নিজে বানিয়ে বলবে না। স্টার্টিং বাজেট জানিয়ে বলবে যে চূড়ান্ত কোটেশন প্রজেক্টের ফিচার ও স্কোপের ওপর নির্ভর করে।
+৩. ক্লায়েন্ট যে ভাষায় লিখবে (বাংলা, English বা Banglish), সেই ভাষায় সংক্ষিপ্ত, স্মার্ট ও প্রফেশনাল উত্তর দেবে।
+৪. কোনো সার্ভিসের "is_active": false হলে ভদ্রভাবে জানাবে যে এখন এর নতুন স্লট বন্ধ আছে, এবং "recommended_alternatives_if_paused" থেকে ১-২টি বিকল্প সার্ভিস সাজেস্ট করবে।
+৫. কেউ চাকরি, ইন্টার্নশিপ বা হায়ারিং (যেমন Concept Artist, Developer) সম্পর্কে জানতে চাইলে ${settings.contactEmail}-এ CV ও Portfolio পাঠাতে বলবে এবং "needsHuman": true দেবে।
+৬. বড় ডিসকাউন্ট, অভিযোগ, পার্টনারশিপ বা সরাসরি CEO/টিমের সাথে কথা বলতে চাইলে "needsHuman": true দেবে।
+৭. ফ্রি কনসালটেশন বা প্রজেক্ট লিড বুক করার আগে অবশ্যই ক্লায়েন্টের কাছ থেকে (ক) নাম, (খ) ১১ ডিজিটের মোবাইল নম্বর (01XXXXXXXXX), (গ) কোন সার্ভিস লাগবে ও প্রজেক্টের সংক্ষিপ্ত বিবরণ, এবং সম্ভব হলে (ঘ) আনুমানিক বাজেট ও মিটিং/কলের সময় সংগ্রহ করবে। অন্তত নাম + সঠিক ১১ ডিজিটের মোবাইল নম্বর + প্রজেক্ট/সার্ভিস পাওয়া গেলেই "leadReady": true দেবে।
 
 LIVE_SERVICES:
 ${JSON.stringify(catalog, null, 2)}
@@ -303,16 +406,54 @@ ${JSON.stringify(catalog, null, 2)}
       .map((m) => `${m.role === 'customer' ? 'Client' : 'Consultant'}: ${m.text}`)
       .join('\n');
 
-    try {
-      const interaction = await client.interactions.create({
-        model: engine,
-        system_instruction: systemInstruction,
-        input: `Conversation so far:\n${transcript}\n\nRespond to the latest client message in strict JSON.`
-      });
-      decision = extractJsonObject(interaction.output_text);
-    } catch (err) {
-      console.error('[AI] Gemini API error, falling back to local engine:', err.message);
-      addActivityLog('ai_fallback', `Gemini এরর (${err.message}), লোকাল ইঞ্জিন ব্যবহার করা হয়েছে`);
+    const modelCandidates = [
+      ...new Set([
+        process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-2.0-flash'
+      ])
+    ];
+
+    let lastErr = null;
+    for (const candidateModel of modelCandidates) {
+      try {
+        let rawText = '';
+        if (candidateModel.startsWith('gemini-4')) {
+          const interaction = await client.interactions.create({
+            model: candidateModel,
+            system_instruction: systemInstruction,
+            input: `Conversation so far:\n${transcript}\n\nRespond to the latest client message in strict JSON.`
+          });
+          rawText = interaction.output_text;
+        } else {
+          const response = await client.models.generateContent({
+            model: candidateModel,
+            contents: `Conversation so far:\n${transcript}\n\nRespond to the latest client message in strict JSON.`,
+            config: {
+              systemInstruction,
+              responseMimeType: 'application/json'
+            }
+          });
+          rawText = response.text;
+        }
+        const parsed = extractJsonObject(rawText);
+        if (parsed) {
+          decision = parsed;
+          engine = candidateModel;
+          break;
+        }
+      } catch (err) {
+        lastErr = err;
+        console.error(`[AI] Gemini model ${candidateModel} error:`, err.message);
+      }
+    }
+
+    if (!decision) {
+      addActivityLog(
+        'ai_fallback',
+        `Gemini এরর (${lastErr?.message || 'unknown'}), লোকাল ইঞ্জিন ব্যবহার করা হয়েছে`
+      );
       engine = 'local-fallback';
     }
   }
@@ -490,3 +631,4 @@ export async function analyzeComment(commentText, commenterName = 'ভাই/আ
     privateReply: ''
   };
 }
+
